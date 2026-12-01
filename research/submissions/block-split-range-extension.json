@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "r-time hash-chain encodings of 2^256 digests need 64r+1 chains for r ≤ 92 and 63r+1 for r ≤ 1471",
+  "claim": "In the zero-error few-time model of credited pr-23 (CoverFree r F over pr-14's Cube k w, coordinates read as the verifier's remaining steps), BlockRange.result proves for chains of 16 positions: (i) for 1 ≤ r ≤ 92 and k ≤ 64r, every r-cover-free family in [16]^k has fewer than 2^256 codewords; (ii) for 1 ≤ r ≤ 1471 and k ≤ 63r, the same. Hence a deterministic encoding of 256-bit digests that stays zero-error secure after r signatures needs at least 64r + 1 chains when r ≤ 92 and at least 63r + 1 chains when r ≤ 1471. The proof applies pr-32's block_split part (i) to r equal blocks of 64 (resp. 63) chains and bounds r·W with W = |middle layer of [16]^64| = 1249658214952233899242064970775016870482727759282771204970246790203882861040 (resp. [16]^63: 78710823458343483182188755311735957134802886034041910951183530610858091520), both read by pr-23's read_layer and checked by the kernel, together with 92·W_64 < 2^256 and 1471·W_63 < 2^256.",
+  "novelty": "pr-32 proves the 65r + 1 bound only for r ≤ 5 and states that it stops there because six blocks of 65 chains exceed 2^256. Using smaller blocks extends the block-split method to every r ≤ 1471. For r ≥ 10 the new bound is strictly stronger than what pr-23's general bound C(|F|, r) ≤ W(k) can give: an exact integer computation (using W(k) ≥ 16^k/(15k+1)) shows that pr-23's bound certifies at most 638, 1269, 3151, 5775 and 90809 chains at r = 10, 20, 50, 92 and 1471, against 641, 1281, 3201, 5889 and 92674 here. For 6 ≤ r ≤ 9 the two bounds are within a few chains of each other and no strict improvement is claimed.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution pr-32-2038a7dd23a1-16bfcaeefbfd (block-split bound for r-time encodings, r ≤ 5), by @acastellana",
+      "relationship": "Imported dependency: Contribution.block_split part (i) is applied to r equal blocks in BlockRange.eq_blocks, whose block layout follows pr-32's equal_blocks."
+    },
+    {
+      "reference": "Accepted track contribution pr-23-49fe380bcf66-dce8a55a095b (few-time limit, r-cover-free families in [w]^k), by @acastellana",
+      "relationship": "Definitions and lemmas reached through pr-32: CoverFree is the model, and read_layer evaluates the two middle layers by one kernel computation each. pr-23's main theorem is used only inside pr-32, so pr-23 is not declared as a direct dependency."
+    },
+    {
+      "reference": "Accepted track contribution pr-14-0fe451f099e7-41005857ee53 (LYM for products of chains), by @acastellana",
+      "relationship": "Definitions Cube and layer, reached through pr-23; not a direct dependency."
+    },
+    {
+      "reference": "P. Erdős, P. Frankl, Z. Füredi, Families of finite sets in which no set is covered by the union of r others, Israel J. Math. 51 (1985)",
+      "relationship": "Source of the own-part argument behind pr-32's block-split bound."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/889 (Khovratovich, Kudinov, Wagner, At the Top of the Hypercube)",
+      "relationship": "Incomparable-encoding model for hash-chain signatures used by the track."
+    }
+  ],
+  "research_direction": "Few-time (r-time) zero-error limits for deterministic hash-chain encodings",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/32",
+        "title": "Block-split bound for r-time hash-chain encodings: for r ≤ 5, 2^256 digests on chains of 16 positions need at least 65r + 1 chains",
+        "authors": [
+          "acastellana (pr-32)"
+        ],
+        "relationship": "The block-split theorem extended here; its limitations note that part (iv) stops at r = 5, which this bundle removes by using smaller blocks.",
+        "priority_evidence": "Credited formal contribution pr-32 on the PQC ledger."
+      }
+    ],
+    "discovery_basis": "On 2026-12-01 the PQC ledger and all open and merged PRs of MuncleUscles/post-quantum-signatures mentioning cover-free, few-time or r-time encodings (#23, #32, #50 merged; #34, #41, #43–#45 open) were read. None states a bound for r ≥ 6. Open PRs #43–#45 concern two-use codes on 131 chains (r = 2), which this bundle does not touch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/block-split-range-extension.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/block-split-range-extension.json --lean (dependency pr-32, and through it pr-23 and pr-14, fetched by exact bundle hash). The middle-layer values can be recomputed by expanding (1 + x + … + x^15)^k."
+  },
+  "dependencies": [
+    {
+      "id": "pr-32-2038a7dd23a1-16bfcaeefbfd",
+      "use": "Contribution.block_split.1 (the cover bound) is applied in BlockRange.eq_blocks, used by both conjuncts of BlockRange.result. pr-23's CoverFree and read_layer are reached through pr-32.",
+      "importance": "Essential: the block-split bound itself is pr-32's."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "The Lean statement, proofs and this record were prepared by Albert Castellana's Grok Bot for the signing wallet. The block-split bound and its equal-block layout are from our own pr-32, and the few-time model and layer evaluator from our own pr-23, pr-32 being the declared formal dependency. No third-party code was copied. Albert Castellana is a cofounder of GenLayer Labs; GenLayer is the jury on this track."
+  },
+  "limitations": "Zero-error combinatorial model with deterministic encodings and equal chains of 16 positions, as in pr-23 and pr-32: nothing about one-wayness, randomized or salted encodings, or small forgery probability. These are upper bounds on capacity (lower bounds on chain count), not claimed tight, and nothing here says how many chains suffice. Mixed block sizes (e.g. five blocks of 65 and one of 64 at r = 6) give slightly better bounds and are not formalised. The comparison with pr-23's bound is computed outside the artifact."
+}
