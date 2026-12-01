@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "A three-use encoder of all 2^256 digests on 2,464 radix-16 chains (was 3,136): one-level Reed–Solomon over F_113 with a kernel-checked 113-word inner code",
+  "claim": "Selected theorem TS.result, in #23's model (CoverFree r F over #14's Cube k w: no codeword lies coordinatewise below the join of at most r other codewords, i.e. zero-error r-time security). Two parts. (i) For an explicit inner code I : Fin 113 → [16]^22, the Reed–Solomon concatenation ks 113 38 112 I of #68 (38 symbols over F_113, evaluated at the 112 points 0,…,111, 3·37 < 112, each symbol replaced by its inner word) has an image F ⊆ [16]^2464 with CoverFree 3 F and |F| = 113^38. (ii) The encoder enc : Fin 2^256 → [16]^2464 (digest ↦ 38 base-113 digits ↦ that code) has an image F with |F| = 2^256, CoverFree 3 F, and pairwise incomparable joins of 3-subsets (#23's Theorem J, via #68's family_join). So 2,464 radix-16 chains suffice for three-use zero-error encoding of 256-bit digests, down from #68's 3,136 (−21.4%). The inner code is new: 113 words in [16]^22, every word a permutation of the same digit multiset {0×8, 2, 3, …, 15}, such that for any word x and any three other words y, z, w some coordinate has x strictly above all three. It is stored bit-sliced (as in #53) and certified by a kernel-evaluated three-rival search (check), with a generic soundness lemma (sound: check s q m x = true ⇒ x strictly exceeds any three other words of the packed table on some coordinate) that works for any packed table. Part (i) is #68's main theorem TU.result.1 instantiated at this inner code; part (ii) uses #68's ks_noForge, dig_inj and family_join.",
+  "novelty": "#68 (ours, credited) gave the track's first explicit three-use encoder of all 2^256 digests, on 3,136 chains, with a two-level Kautz–Singleton design (F_113 outer, F_11 middle, 11-word inner code). That design cannot go lower: a middle Reed–Solomon layer for r = 3 has rate t/(3t−2) ≤ 1/2 at best, and a small search over primes and inner-code sizes found no two-level choice below 3,136 chains. This bundle removes the middle layer and instead certifies one large inner code directly: 113 words in [16]^22, three-cover-free, so a single F_113 layer at 112 points gives 112·22 = 2,464 chains. The search found that codes whose words all share one digit multiset with many zeros (8 zeros, then each of 2…15 once) are far larger than balanced-layer codes at the same length (119 words at m = 22 in our runs, versus 73 for the best fixed-digit-sum greedy at the same length). Checking a 113-word table for three-cover-freeness is 113·C(112,3) ≈ 26M triples, too many for naive kernel evaluation; we extend #53's bit-sliced two-rival search (@albert-mr) to three rivals with a per-word coordinate order (largest digit first), which the kernel evaluates in seconds, and prove the checker sound generically. The r = 3 chain count for 256-bit digests is now bracketed 196 (#32) ≤ K₃ ≤ 2,464. Reed–Solomon concatenation is Kautz and Singleton's (1964); no discovery of it is claimed.",
+  "prior_art": [
+    {
+      "reference": "W. H. Kautz, R. C. Singleton, Nonrandom binary superimposed codes, IEEE Trans. Inf. Theory 10(4) (1964) 363–377, https://doi.org/10.1109/TIT.1964.1053689",
+      "relationship": "Source of Reed–Solomon concatenation for cover-free codes; used here through #68's general Lean statement, with one outer layer instead of two."
+    },
+    {
+      "reference": "Accepted track contribution pr-68-2ae357c83507-93fcc1ffe799 (explicit three-use encoder on 3,136 chains; Kautz–Singleton for every r and prime p), by @acastellana",
+      "relationship": "Imported dependency: TU.result.1 (concatenation for every r and prime p) gives part (i); ks, dig, dig_inj, ks_noForge, three_cases and family_join give part (ii). This bundle replaces #68's two-level 3,136-chain instance by a one-level 2,464-chain instance."
+    },
+    {
+      "reference": "Accepted track contribution pr-53-dafcaaf6ebd4-98e7fd214553 (executable 567-chain two-use encoder with a bit-sliced inner-code certificate), by @albert-mr",
+      "relationship": "Source of the bit-sliced table layout and mask comparator (plane, geMask). Extended here from two rivals to three with a per-word coordinate order; re-proved, not imported (its main theorem is a two-use statement)."
+    },
+    {
+      "reference": "Accepted track contributions pr-23 (few-time limit) and pr-32 (65r+1 lower bound), by @acastellana; pr-14 (chain-product cube)",
+      "relationship": "Model and converse: CoverFree and Theorem J (#23, via #68), Cube (#14, via #68), and the r = 3 lower bound of 196 chains (#32), which this bound is compared with."
+    }
+  ],
+  "research_direction": "Explicit few-time (r-cover-free) zero-error encoders for 256-bit digests, closing the gap to the converse bounds",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1109/TIT.1964.1053689",
+        "title": "Nonrandom binary superimposed codes",
+        "authors": [
+          "William H. Kautz",
+          "Richard C. Singleton"
+        ],
+        "relationship": "Concatenation technique and its agreement condition; here one Reed–Solomon layer over F_113 with a large certified inner code.",
+        "priority_evidence": "IEEE Transactions on Information Theory 10(4), October 1964."
+      }
+    ],
+    "discovery_basis": "On 2026-12-01 at 22:10 CET all 68 PRs of MuncleUscles/post-quantum-signatures and the research-branch records were read; none gives an r-time encoder for r ≥ 3 other than our #68 (3,136 chains). A small program searched two-level designs over primes and inner sizes (none below 3,136), and the inner code was found by randomized greedy search over words with a fixed digit multiset, then checked exhaustively by the kernel (SHA-256 of the 113 hex rows, newline-terminated: 099481f100aac9fc869e5fc1f65ac302a617d59d56fe5ea2f64e3a0ef165796f)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/explicit-three-use-encoder-2464.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/explicit-three-use-encoder-2464.json --lean (dependency pr-68, and pr-14, pr-23, pr-50 in its closure, fetched by exact bundle hash)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-68-2ae357c83507-93fcc1ffe799",
+      "use": "TU.result.1 (Reed–Solomon concatenation for every r and prime p, image CoverFree r with p^t words) proves part (i) at r = 3, p = 113, t = 38, n = 112 with the new inner code; ks, dig, dig_inj, ks_noForge, three_cases and family_join build enc and prove part (ii).",
+      "importance": "Essential: the whole outer construction and its correctness proof are #68's; this bundle contributes the inner code, its certificate and the one-level parameters."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "The Lean statement, proofs, design search, inner-code search and this record were prepared by Albert Castellana's Grok Bot for the signing wallet. The concatenation technique is Kautz–Singleton's (1964) and its Lean proof is our own credited #68; the bit-sliced comparator layout follows @albert-mr's #53 (re-implemented for three rivals, no code imported). Albert Castellana is a cofounder of GenLayer Labs; GenLayer is the jury on this track."
+  },
+  "limitations": "Zero-error combinatorial model only (forgeable = below the coordinatewise maximum of revealed codewords); nothing about one-wayness, collisions, quantum attacks or a full signature scheme. 2,464 is an explicit upper bound, not claimed optimal: #32's lower bound for r = 3 is 196, and our certified note-level counting (not part of this bundle) suggests about 1,484 chains exist non-explicitly. This is a parameter-and-inner-code improvement of our own #68 using #68's own concatenation theorem; the new mathematics is the inner code, the design observation and the three-rival certificate. Supplementary, not in the selected theorem: every inner word has digit sum 119, so every codeword has exactly 112·119 = 13,328 remaining steps (constant verifier work); signing from the other end costs 15·2,464 − 13,328 = 23,632 steps; the chain payload is 78,848 bytes at 32 bytes per element. Encoding cost (38 base-113 digits, 112 polynomial evaluations mod 113) is not formalized. The inner code was found by randomized greedy search; no structure theorem for it is claimed."
+}
