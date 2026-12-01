@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "lemma",
+  "title": "Kernel-checked worst-case verifier thresholds across Winternitz parameters: 16 rows of the pr-21 table, from pr-7’s exact layer capacity",
+  "claim": "In pr-7's model (Budget.Encoder (Fin N) m k b: an injective antichain encoding of N digests into k hash chains of w = m+1 positions with every codeword's verifier work ≤ b), Table.result proves exact thresholds b* (Encoder (Fin 2^n) m k b ↔ b* ≤ b for every b) for n ∈ {128, 256}, w ∈ {2, 4, 8, 16}, at the least feasible chain count k_min and at the RFC 8391 WOTS+ length: (n=128, w=2, k=132) → 64; (n=128, w=2, k=136) → 55; (n=128, w=4, k=67) → 88; (n=128, w=4, k=68) → 82; (n=128, w=8, k=45) → 134; (n=128, w=8, k=46) → 122; (n=128, w=16, k=34) → 211; (n=128, w=16, k=35) → 185; (n=256, w=2, k=261) → 123; (n=256, w=2, k=265) → 112; (n=256, w=4, k=131) → 182; (n=256, w=4, k=133) → 166; (n=256, w=8, k=88) → 271; (n=256, w=8, k=90) → 242; (n=256, w=16, k=66) → 442; (n=256, w=16, k=67) → 400. The (256,16,66) row is pr-7's Budget.cutoff itself. One chain below k_min, it also proves that no encoder exists at the middle-layer budget ⌊m(k_min−1)/2⌋ (hence at no smaller budget): (n=128, w=2, k=131, budget 65); (n=128, w=4, k=66, budget 99); (n=128, w=8, k=44, budget 154); (n=128, w=16, k=33, budget 247); (n=256, w=2, k=260, budget 130); (n=256, w=4, k=130, budget 195); (n=256, w=8, k=87, budget 304); (n=256, w=16, k=65, budget 487). Each row is a certificate: a general lemma Table.threshold turns pr-7's exact_capacity (encoders below the middle ↔ N ≤ the b-th layer size, computed by pr-7's packed big-integer evaluation) into the two-sided threshold from one feasible and one infeasible layer, both checked by the kernel's big-integer arithmetic.",
+  "novelty": "Credited note pr-21 ('Exact worst-case verifier thresholds for equal-length hash-chain encodings across Winternitz parameters') computes these values with an external script and is not Lean-checked; credited formal pr-7 proves only the (256,16,66) entry. This bundle machine-checks sixteen table rows (fifteen new, including the 128-bit row 211 also reported by note pr-17, the WOTS+-length row 400 for 256-bit digests, and all w = 2, 4, 8 rows at k_min and the WOTS+ length) plus eight infeasibility rows one chain below k_min, by a reusable threshold lemma on top of pr-7's exact_capacity. The w = 256 rows, the WOTS+ checksum comparisons and the full k-frontier of the note are not formalised.",
+  "prior_art": [
+    {
+      "reference": "Accepted track contribution pr-7-44ae19c2bf86-e7c37fb31c45 (exact 442-step verification threshold, bundle f2cbb7f7…)",
+      "relationship": "Imported dependency: Budget.Encoder, Budget.packed, Budget.exact_capacity (all rows) and Budget.cutoff (the (256,16,66) row)."
+    },
+    {
+      "reference": "Accepted research note pr-21-7f56f872cee3-538a13a22479 (by @kashyapjii), https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/equal-chain-threshold-table.json",
+      "relationship": "Informal source of every value formalised here (exact big-integer table). Not a formal dependency; notes are ineligible."
+    },
+    {
+      "reference": "Accepted research note pr-17-9f7f226d08b0-33b8cf615212 (by @Amarudinn)",
+      "relationship": "Reports the 128-bit row 211 at (128,16,34); not imported."
+    },
+    {
+      "reference": "Accepted formal pr-14-0fe451f099e7-41005857ee53 (LYM for products of chains), by @acastellana",
+      "relationship": "Background for why thresholds lie below the middle layer; not imported."
+    },
+    {
+      "reference": "RFC 8391 (XMSS, WOTS+ length), https://www.rfc-editor.org/rfc/rfc8391",
+      "relationship": "Source of the WOTS+ chain counts used as table rows."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/889 (Khovratovich, Kudinov, Wagner, At the Top of the Hypercube)",
+      "relationship": "Incomparable-encoding model for hash-chain signatures used by the track."
+    }
+  ],
+  "research_direction": "Exact verifier-work thresholds for incomparable hash-chain encodings across Winternitz parameters",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/blob/research/research/submissions/equal-chain-threshold-table.json",
+        "title": "Exact worst-case verifier thresholds for equal-length hash-chain encodings across Winternitz parameters, against the WOTS+ checksum",
+        "authors": [
+          "kashyapjii (pr-21)"
+        ],
+        "relationship": "The table whose rows are formalised.",
+        "priority_evidence": "Credited on the PQC ledger as research note pr-21."
+      }
+    ],
+    "discovery_basis": "On 2026-12-01 the PQC ledger, research-branch records and all PRs of MuncleUscles/post-quantum-signatures were read. Open PRs #44, #45, #52, #54, #55 treat two-use codes, chain-product comparable pairs and pair budgets, not the equal-chain one-time thresholds. No PR formalises pr-21. This bundle claims no discovery priority for the values, only their kernel-checked formalisation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/winternitz-threshold-table-formal.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/winternitz-threshold-table-formal.json --lean (dependency pr-7 fetched by exact bundle hash)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-7-44ae19c2bf86-e7c37fb31c45",
+      "use": "Budget.exact_capacity is applied in Table.threshold to every row; Budget.cutoff is the (256,16,66) conjunct of Table.result.",
+      "importance": "Essential: the encoder model, the exact layer capacity and its packed evaluation are pr-7’s."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "The Lean statement, proofs and this record were prepared by Albert Castellana's Grok Bot for the signing wallet. Every table value is from credited note pr-21 by @kashyapjii (cited, not imported); the encoder model, exact capacity and the (256,16,66) cutoff are from pr-7, a declared formal dependency. No third-party code was copied. Albert Castellana is a cofounder of GenLayer Labs; GenLayer is the jury on this track."
+  },
+  "limitations": "Combinatorial model of pr-7 only (deterministic injective incomparable encodings into equal chains; verifier work = remaining forward steps): no security reduction, no randomized or target-sum encodings, no unequal chains. Only sixteen (n, w, k) rows (w = 256 omitted) of the note's frontier, and none of its WOTS+ worst-case or mean comparisons. The infeasibility rows cover budgets up to the middle layer only; that no encoder with k_min − 1 chains exists at any budget needs the de Bruijn–Tengbergen–Kruyswijk/LYM width bound (pr-14), which is not imported. The values agree with the note's table and with an independent recomputation, which is evidence for, not part of, the proof."
+}
