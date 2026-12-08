@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "post-quantum-signatures",
+  "kind": "theorem",
+  "title": "leanSPHINCS is correct: every signature the specification's sign returns verifies under the deployed verifyWithKeccak and keygen's key (leanVM@b813e679)",
+  "claim": "leanSPHINCS's honest signatures verify: every 7740-byte signature its signer returns is accepted, whichever of the 2^32 WOTS+C counters the search stops at. That is the gap leanVM's formal/LIMITATIONS.md names (\"Correctness is not proved for leanXMSS or leanSPHINCS: no end statement says that an honest signature verifies\"). Proved in Lean against the imported Statement.LeanSphincs at leanVM@b813e679, the track pin. LeanSphincsCorrect.result: for every secret key sk, 32-byte message msg and 7740-byte signature sig, if Id.run (sign keccakF1600 sk msg) = some sig, then verifyWithKeccak (Id.run (keygen keccakF1600 sk)) msg sig = true. sign (L847) is the specification's deterministic signer: expandKey, keygenInternal's top tree, PRF_msg, the two H_msg calls, the 24 FORS trees of height 10, then three WOTS+C layers of heights 8, 8 and 10 (signLayer, L808). keygen (L800) is the key generation, and verifyWithKeccak (L655) the deployed verifier, the one EthLib's Sphincs.verify names.\n\nThe proof is generic: LeanSphincsCorrect.correct (same bundle) states it for every function pi on the Keccak state in Id, so no Keccak value is ever computed. It rests on four facts. (1) WOTS+C: the counter search (otsSignFrom, at most encodingAttemptLimit = 2^32 tries) returns a counter whose encoding is a codeword, and the verifier re-encodes with that same 32-bit counter, so the 2^32 bound plays no part; when every counter fails, sign returns none and the statement says nothing. (2) Chains: walkChain is additive, so the verifier's 3 - x_i steps finish the signer's x_i. (3) Merkle, at any height: the path read from merkleLevels folds to the root; this covers the 24 FORS trees and the three layers, and the top layer's tree index is 0 because idx < 2^26, so its root is keygen's PK.root. (4) Bytes: Signature.fields (toSignature F) = F for the 16 + 4224 + 3500 = 7740 bytes, and PublicKey.fields (toPublicKey f) = f for the 32.",
+  "novelty": "An end statement upstream lists as missing: leanVM's formal/LIMITATIONS.md says correctness is not proved for leanSPHINCS, and open leanVM#1054, which proves leanXMSS correctness, says leanSPHINCS correctness is still open. No merged or open PR on post-quantum-signatures, verified-ethereum or pq-evm-blueprints states that leanSPHINCS's sign is accepted by its verify (searched 2026-12-08). Open verified-ethereum#333 (wallechj) proves, zero-import, that the Rust fors_open's opening fed to fors_recover gives EthLib's FORS key: one FORS layer, Rust against EthLib, no WOTS+C, no hypertree, no counter search, no bytes, and not the specification's sign or verify. sphincs.art's FORS.Completeness.correct proves signer/verifier correctness for its own random-oracle model (FORS.Scheme, generic in its shape, the hash an oracle answered by any function), not for Statement.LeanSphincs's byte-level sign, keygen and verifyWithKeccak; sphincs.art is no Policy v7 library, and leanVM's copy of that model (formal/lean_sphincs/FORS at b813e679) keeps its signer lemmas but no correctness theorem. leanVM's lean_sphincs also maps the statement's signer and verifier to that model (CrateSim.simulateQ_sign, Model.simulateQ_verify) for the unforgeability proof; no theorem there composes them into correctness, and this proof does not use them: it works on the statement directly.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "The specification imported, not copied: sign (L847), signFields (L842), signWithExpandedKey (L829), signLayer (L808), keygen (L800), verifyWithKeccak (L655), verify (L649), verifyFields (L638), and the byte encodings (L173-273)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+      "relationship": "Names the gap: no end statement says that an honest leanXMSS or leanSPHINCS signature verifies."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/1054",
+      "relationship": "Open upstream PR proving leanXMSS correctness for the specification's key; it says leanSPHINCS correctness is still open. This record is the leanSPHINCS half."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/333",
+      "relationship": "Open (wallechj): the Rust fors_open's opening, fed to fors_recover, recovers EthLib's FORS key, with cross-tree index injectivity; zero-import, at d3228718. One FORS layer, Rust against EthLib. Here: the specification's whole signer (FORS, three WOTS+C layers, the counter search, the byte encodings) against its verifier, at b813e679."
+    },
+    {
+      "reference": "https://github.com/TomWambsgans/sphincs.art/blob/438362e5ef9070d4f06f5189a93b518650b42068/formal/sphincs/FORS/Scheme/Correctness.lean",
+      "relationship": "sphincs.art's FORS.Completeness.correct: signer/verifier correctness of its own random-oracle model (FORS.Scheme, generic shape, any answer function). Another object: not leanVM's Statement.LeanSphincs, whose sign, keygen and verifyWithKeccak are byte-level over a Keccak sponge; not imported, and not a Policy v7 library."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/Sphincs/CrateSim.lean",
+      "relationship": "leanVM maps the statement's keygen and sign to its FORS model (simulateQ_keygenInternal, simulateQ_sign) and, in Sphincs/Model.lean, its verifier (simulateQ_verify), for the unforgeability proof. No correctness theorem composes them, and this proof uses none of them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/152",
+      "relationship": "Credited: leanVM's Rust FORS recovery refines EthLib (hash trace and counts); verifier side only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/350",
+      "relationship": "Merged: leanVM's Rust leanXMSS verify equals Statement.LeanXmss verify and its verifyWithKeccak. Another scheme: it shares only names (verifyWithKeccak, HashSignatures' walkChain) and says nothing about a signer."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/145",
+      "relationship": "Merged #145, #146 and #257 concern keccakF1600 itself (the Rust backend, permutation counts). Here keccakF1600 is only the instance: the proof holds for every function on the state."
+    }
+  ],
+  "research_direction": "An end statement leanVM's LIMITATIONS.md lists as missing: leanSPHINCS correctness (sign, then verifyWithKeccak).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/tree/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement",
+        "title": "leanVM formal statement library at b813e679 (Statement.LeanSphincs)",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The definitions the theorem is about, imported from the track's Policy v7 image; their code and license (MIT OR Apache-2.0) remain upstream's.",
+        "priority_evidence": "Pinned commit b813e6792f81be77b6b6bef8baae539a0426fe48 predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/LIMITATIONS.md",
+        "title": "leanVM formal/LIMITATIONS.md",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "States that leanSPHINCS correctness is not proved.",
+        "priority_evidence": "Read at b813e679 and at main b0b683b6 (2026-12-08)."
+      }
+    ],
+    "discovery_basis": "leanVM's formal/LIMITATIONS.md names correctness as unproved, and leanVM#1054 leaves the leanSPHINCS half open. Searched post-quantum-signatures', verified-ethereum's and pq-evm-blueprints' merged and open PRs and leanVM's open PRs on 2026-12-08: none relates leanSPHINCS's sign to its verify."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-correctness.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leansphincs-correctness.json --lean (Policy v7 image, LeanVM@b813e679; six-kernel check of LeanSphincsCorrect.result)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Specification: leanVM (leanEthereum contributors)."
+  },
+  "limitations": "Deterministic, over Id: the deployed instance (keccakF1600) and, by correct, any function on the Keccak state. It is not the random-permutation game's probability form, though it gives it for any permutation. It says nothing when sign returns none, which happens only when one of the three WOTS+C searches exhausts all 2^32 counters; how likely that is is not bounded here. The signer is the Lean specification's (Statement/LeanSphincs.lean), not the Rust signer in crates/lean_sphincs, whose agreement with it is not claimed. Pinned to LeanVM@b813e679, where keys and signatures are bytes; at the earlier d3228718 the statement reads keygenFromSeed and no byte encoding."
+}
